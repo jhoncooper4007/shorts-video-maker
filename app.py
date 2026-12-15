@@ -51,6 +51,19 @@ async def generate_voice(text, voice, filename):
     communicate = edge_tts.Communicate(text, voice)
     await communicate.save(filename)
 
+def generate_script_with_fallback(client, prompt):
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3-flash-preview"]
+    last_error = None
+    for m in models_to_try:
+        try:
+            response = client.models.generate_content(model=m, contents=prompt)
+            if response and response.text:
+                return response.text
+        except Exception as e:
+            last_error = e
+            continue
+    raise last_error
+
 if st.button("🚀 Generate Shorts Video", type="primary"):
     if not gemini_key or not pixabay_key:
         st.error("தயவுசெய்து இடது பக்கத்தில் Gemini மற்றும் Pixabay API Keys-ஐ உள்ளிடவும்.")
@@ -61,7 +74,7 @@ if st.button("🚀 Generate Shorts Video", type="primary"):
 
     try:
         with st.spinner("1/4: வைரல் ஸ்கிரிப்ட் மற்றும் தலைப்பு உருவாகிறது..."):
-            client = genai.Client(api_key=gemini_key)
+            client = genai.Client(api_key=gemini_key.strip())
             prompt = f"""
             Write a 35-second engaging YouTube Shorts / Instagram Reels voiceover script about: '{topic}'.
             Rules:
@@ -76,8 +89,7 @@ if st.button("🚀 Generate Shorts Video", type="primary"):
             SCRIPT: <spoken script>
             CAPTION: <engaging caption with hashtags>
             """
-            response = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
-            raw_text = response.text
+            raw_text = generate_script_with_fallback(client, prompt)
             
             keyword = "wellness"
             script = ""

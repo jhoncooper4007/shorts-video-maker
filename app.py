@@ -31,16 +31,29 @@ st.markdown(
     "natural voiceovers, HD stock footage, and subtitles."
 )
 
+def get_secret(key: str) -> str:
+    """Safely read a secret from st.secrets without failing if secrets.toml is absent."""
+    try:
+        return st.secrets.get(key, "")
+    except Exception:
+        return ""
+
+
+default_gemini_key = get_secret("GEMINI_API_KEY")
+default_pixabay_key = get_secret("PIXABAY_API_KEY")
+
 # Sidebar Inputs
 with st.sidebar:
     st.header("🔑 API Keys (100% Free)")
     gemini_api_key = st.text_input(
         "Free Gemini API Key",
+        value=default_gemini_key,
         type="password",
         help="Get your free key from Google AI Studio (aistudio.google.com).",
     )
     pixabay_api_key = st.text_input(
         "Free Pixabay API Key",
+        value=default_pixabay_key,
         type="password",
         help="Get your free key from Pixabay API (pixabay.com/api/docs/).",
     )

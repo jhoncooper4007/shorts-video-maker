@@ -105,11 +105,11 @@ if st.button("🚀 Generate Shorts Video", type="primary"):
             duration = audio_clip.duration
 
         with st.spinner(f"3/4: Pixabay-ல் இருந்து '{keyword}' வீடியோக்கள் டவுன்லோட் ஆகிறது..."):
-            pix_url = f"https://pixabay.com{pixabay_key}&q={keyword}&per_page=5"
-            res = requests.get(pix_url).json()
+            pix_url = "https://pixabay.com"
+            res = requests.get(pix_url, params={"key": pixabay_key, "q": keyword, "per_page": 5}).json()
             hits = res.get("hits", [])
             if not hits:
-                res = requests.get(f"https://pixabay.com{pixabay_key}&q=lifestyle&per_page=5").json()
+                res = requests.get(pix_url, params={"key": pixabay_key, "q": "lifestyle", "per_page": 5}).json()
                 hits = res.get("hits", [])
             
             video_clips = []

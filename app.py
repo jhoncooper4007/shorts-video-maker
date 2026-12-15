@@ -106,10 +106,15 @@ if st.button("🚀 Generate Shorts Video", type="primary"):
 
         with st.spinner(f"3/4: Pixabay-ல் இருந்து '{keyword}' வீடியோக்கள் டவுன்லோட் ஆகிறது..."):
             pix_url = "https://pixabay.com"
-            res = requests.get(pix_url, params={"key": pixabay_key, "q": keyword, "per_page": 5}).json()
+            headers = {"User-Agent": "Mozilla/5.0"}
+            r = requests.get(pix_url, params={"key": pixabay_key.strip(), "q": keyword, "per_page": 5}, headers=headers)
+            if r.status_code != 200:
+                st.error(f"Pixabay API Error ({r.status_code}): {r.text}")
+                st.stop()
+            res = r.json()
             hits = res.get("hits", [])
             if not hits:
-                res = requests.get(pix_url, params={"key": pixabay_key, "q": "lifestyle", "per_page": 5}).json()
+                res = requests.get(pix_url, params={"key": pixabay_key.strip(), "q": "lifestyle", "per_page": 5}, headers=headers).json()
                 hits = res.get("hits", [])
             
             video_clips = []

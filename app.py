@@ -70,16 +70,16 @@ if st.button("🚀 Generate Shorts Video", type="primary"):
             - End with a Call to Action saying 'Check the link in bio or description to learn more'.
             - DO NOT include stage directions like [Music] or (smiling). Output ONLY the spoken words.
             
-            Also provide a 1-word Pixabay video search keyword and a social media caption.
+            Also provide a 1-word Pixabay video search keyword (use simple visual words like woman, health, wellness, nature, water) and a social media caption.
             Format strictly as:
-            KEYWORD: <one word>
+            KEYWORD: <one simple visual word>
             SCRIPT: <spoken script>
             CAPTION: <engaging caption with hashtags>
             """
             response = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
             raw_text = response.text
             
-            keyword = "nature"
+            keyword = "wellness"
             script = ""
             caption = ""
             
@@ -105,16 +105,15 @@ if st.button("🚀 Generate Shorts Video", type="primary"):
             duration = audio_clip.duration
 
         with st.spinner(f"3/4: Pixabay-ல் இருந்து '{keyword}' வீடியோக்கள் டவுன்லோட் ஆகிறது..."):
-            pix_url = "https://pixabay.com"
-            headers = {"User-Agent": "Mozilla/5.0"}
-            r = requests.get(pix_url, params={"key": pixabay_key.strip(), "q": keyword, "per_page": 5}, headers=headers)
+            pix_url = "https://pixabay.com" + "/api/videos/"
+            r = requests.get(pix_url, params={"key": pixabay_key.strip(), "q": keyword, "per_page": 5})
             if r.status_code != 200:
                 st.error(f"Pixabay API Error ({r.status_code}): {r.text}")
                 st.stop()
             res = r.json()
             hits = res.get("hits", [])
             if not hits:
-                res = requests.get(pix_url, params={"key": pixabay_key.strip(), "q": "lifestyle", "per_page": 5}, headers=headers).json()
+                res = requests.get(pix_url, params={"key": pixabay_key.strip(), "q": "wellness", "per_page": 5}).json()
                 hits = res.get("hits", [])
             
             video_clips = []
